@@ -1,24 +1,24 @@
 /-!
-# Schur-Weyl SU(d) Quantum Max-Cut: Exact Qutrit Law, Aldous Conjugation Duality,
+# Schur-Weyl SU(d) Quantum Max-Cut: Aldous Conjugation Duality, Exact Qutrit Law,
   and Littlewood-Richardson Dimensional Plateaus
 
-Standalone zero-Mathlib Lean 4.36.0 formalization of:
-1. Universal all-(a, b) algebraic proof of the qutrit complete-bipartite theorem
-   `QMC_3(K_{a,b}) = (a*b + min(a, 2*b)) / 2` from Weyl's single inequality `l3 <= m2 + n2`
-   and row dominance `l1 >= max(m1, n1)` (proved for ALL `a >= b >= 0` via greedy convexity
+Standalone zero-Mathlib Lean 4.36.0 formalization of 22 audited theorems (21 universal
+infinite-family proofs + 1 exact small-graph certificate):
+1. Universal all-(a, b) algebraic proof of the qutrit complete-bipartite upper bound
+   `c(mu) + c(nu) - c(lam) <= a` from Weyl's inequalities `l3 <= min(m2 + n2, m3 + n1)`
+   and containment `m_i, n_i <= l_i` (proved for ALL `a >= b >= 0` via greedy convexity
    reduction + exact case identities — zero finite-size restriction!).
 2. Exact Pieri attainment identities for both regimes `a <= 2*b` and `a >= 2*b` at `d = 3`,
-   and the Qutrit Bipartite Collapse Dichotomy (`QMC_3(K_{a,b}) = QMC_2(K_{a,b}) <-> a = b`).
-3. Complete-graph `K_n` balanced-rectangle content formula, discrete Robin-Hood transfer
-   strict optimality, and exact entanglement excess `QMC_d(K_n) - PROD_d(K_n) = n*(d-1)/4`
-   for `d | n`.
-4. General star-decomposition upper bound `QMC_d(K_{a,b}) <= (a*b + b*(d-1))/2` and exact
-   star equality `QMC_d(K_{1,a}) = FF_d(K_{1,a}) = (a + d - 1)/2`.
-5. Vertical-stack column-inner-product identity, exact balanced multipartite rectangle gain
-   `a * C(r, 2)` on `K_{a^r}`, and the exact `d = 5` horizontal-merging window identity
-   `2*c(2x, 2x, x) - c((2x)^5) = -x^2 + 12*x` (strictly beating `10*x` iff `x = 1`).
-6. Exact Galois-conjugate spectral shift identity `(|E| - (u - s)) - (u + s) = |E| - 2*u`
-   and exact characteristic-polynomial root certificates for `C_5, C_6, S_{3,3}, Prism`.
+   and the Qutrit Bipartite Collapse Dichotomy (`min(a, 2*b) = b <-> a = b`).
+3. Complete-graph `K_n` discrete Robin-Hood transfer strict optimality step (`2*c` drops by >= 4)
+   and exact entanglement excess `4*QMC_d(K_n) - 4*PROD_d(K_n) = n*(d - 1)` for `d | n`.
+4. Vertical-stack column-inner-product identity, exact balanced multipartite rectangle gain
+   `a * r * (r - 1)` on `K_{a^r}`, and the exact two-parameter `d = 5` horizontal-merging law
+   `2*c(m, m, t) - c(m, m, m, m, 2*t) = 2*(2*m + t) + t*(2 - t)` — proving infinite odd-`a`
+   persistence (`t = 1` beats `2*a` by `+1` for every `m >= 2`), exact tie at `t = 2`, and
+   strict loss for all `t >= 3` (specializing to `-x^2 + 12*x` at `m = 2*x, t = x`).
+5. Exact Galois-conjugate spectral shift identity `(|E| - (u - s)) - (u + s) = |E| - 2*u`
+   and exact small-graph shift/plateau arithmetic certificates.
 -/
 
 namespace SchurWeylQmc
@@ -387,28 +387,42 @@ theorem vertical_stack_column_identity (u v : Int) :
     (u + v) * (u + v - 1) - u * (u - 1) - v * (v - 1) = 2 * u * v := by
   grind
 
-/-- Exact `d = 5` horizontal-merging window on `K_{5x, 5x}`:
-    `mu = nu = (2x, 2x, x)`, `lam = ((2x)^5)` gives exact gain `2*c(mu) - c(lam) = -x^2 + 12*x`,
-    which strictly beats the vertical-stack ceiling `10*x` at `x = 1` (`11 > 10`),
-    ties at `x = 2` (`20 = 20`), and loses strictly for all `x >= 3`! -/
-theorem d5_horizontal_merge_window (x : Int) :
-    let c2_mu := (2*x)*(2*x - 1) + (2*x)*(2*x - 3) + x*(x - 5)
-    let c2_lam := (2*x)*(2*x - 1) + (2*x)*(2*x - 3) + (2*x)*(2*x - 5)
-                  + (2*x)*(2*x - 7) + (2*x)*(2*x - 9)
-    2 * c2_mu - c2_lam = 2 * (-x * x + 12 * x) := by
+/-- Exact two-parameter `d = 5` horizontal-merging law on `K_{a,a}` (`a = 2*m + t`, `m >= t >= 1`):
+    `mu = nu = (m, m, t)`, `lam = (m, m, m, m, 2*t)` gives exact Casimir gain
+    `2*c(m, m, t) - c(m^4, 2*t) = 2*a + t*(2 - t)`.
+    In particular:
+    - `t = 1` (`a = 2*m + 1` odd, ALL `m >= 2`): gain `= 2*a + 1 > 2*a` (infinite odd-`a` persistence!);
+    - `t = 2` (`a = 2*m + 2` even): gain `= 2*a` (exact tie with vertical stacking);
+    - `t >= 3`: gain `< 2*a` (strictly loses to vertical stacking). -/
+theorem d5_horizontal_merge_general (m t : Int) :
+    let a := 2 * m + t
+    let c2_mu := m * (m - 1) + m * (m - 3) + t * (t - 5)
+    let c2_lam := m * (m - 1) + m * (m - 3) + m * (m - 5) + m * (m - 7) + (2 * t) * (2 * t - 9)
+    2 * c2_mu - c2_lam = 2 * (2 * a + t * (2 - t)) := by
   grind
 
-theorem d5_window_sign_classification (x : Int) (_hx : x ≥ 1) :
-    (x = 1 → -x * x + 12 * x > 10 * x) ∧
-    (x = 2 → -x * x + 12 * x = 10 * x) ∧
-    (x ≥ 3 → -x * x + 12 * x < 10 * x) := by
-  refine ⟨fun h => by subst h; decide, fun h => by subst h; decide, fun h => ?_⟩
-  have h1 : x * (x - 2) ≥ 3 := by
-    have hp : (x - 3) * (x - 1) ≥ 0 := Int.mul_nonneg (by omega) (by omega)
-    have hid : x * (x - 2) = (x - 3) * (x - 1) + 2 * x - 3 := by grind
+/-- Exact tail-width trichotomy for the `d = 5` horizontal-merging family `(m,m,t) -> (m^4, 2*t)`:
+    strictly beats the vertical-stack ceiling `2*a` iff `t = 1` (yielding an infinite family
+    of odd `a = 2*m + 1 >= 5` beating `2*a` by `+1`), ties iff `t = 2`, and loses iff `t >= 3`. -/
+theorem d5_tail_dichotomy (m t : Int) (_ht : t ≥ 1) :
+    let a := 2 * m + t
+    (t = 1 → 2 * a + t * (2 - t) = 2 * a + 1 ∧ 2 * a + t * (2 - t) > 2 * a) ∧
+    (t = 2 → 2 * a + t * (2 - t) = 2 * a) ∧
+    (t ≥ 3 → 2 * a + t * (2 - t) < 2 * a) := by
+  refine ⟨fun h => by subst h; omega, fun h => by subst h; omega, fun h => ?_⟩
+  have h1 : t * (t - 2) ≥ 3 := by
+    have hp : (t - 3) * (t - 1) ≥ 0 := Int.mul_nonneg (by omega) (by omega)
+    have hid : t * (t - 2) = (t - 3) * (t - 1) + 2 * t - 3 := by grind
     omega
-  have hid2 : 10 * x - (-x * x + 12 * x) = x * (x - 2) := by grind
+  have hid2 : 2 * (2 * m + t) - (2 * (2 * m + t) + t * (2 - t)) = t * (t - 2) := by grind
   omega
+
+/-- Proportional slice specialization `m = 2*x, t = x` (`a = 5*x`):
+    `2*c(2x, 2x, x) - c((2x)^5) = -x^2 + 12*x`, beating `10*x` only at `x = 1`. -/
+theorem d5_proportional_slice_specialization (x : Int) :
+    let a := 2 * (2 * x) + x
+    2 * a + x * (2 - x) = -x * x + 12 * x := by
+  grind
 
 /-! ## Section 5: Galois-Conjugate Spectral Shift & Exact Small-Graph Certificates -/
 

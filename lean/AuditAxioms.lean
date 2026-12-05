@@ -17,7 +17,8 @@ import SchurWeylQmc
 #print axioms SchurWeylQmc.kn_entanglement_excess_divisible
 #print axioms SchurWeylQmc.multipartite_rectangle_gain
 #print axioms SchurWeylQmc.vertical_stack_column_identity
-#print axioms SchurWeylQmc.d5_horizontal_merge_window
-#print axioms SchurWeylQmc.d5_window_sign_classification
+#print axioms SchurWeylQmc.d5_horizontal_merge_general
+#print axioms SchurWeylQmc.d5_tail_dichotomy
+#print axioms SchurWeylQmc.d5_proportional_slice_specialization
 #print axioms SchurWeylQmc.galois_conjugate_shift_identity
 #print axioms SchurWeylQmc.small_graph_shifts_and_plateaus

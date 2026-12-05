@@ -274,6 +274,11 @@ def verify_theorem_2_1_duality_aldous_ff() -> dict[str, object]:
         "K5": (5, [(i, j) for i in range(5) for j in range(i + 1, 5)]),
         "K1,4": (5, [(0, 1), (0, 2), (0, 3), (0, 4)]),
         "K3,2": (5, [(i, 3 + j) for i in range(3) for j in range(2)]),
+        "C6": (6, [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 0)]),
+        "K3,3": (6, [(i, 3 + j) for i in range(3) for j in range(3)]),
+        "K2,2,2": (6, [(i, j) for i in range(6) for j in range(i + 1, 6) if i // 2 != j // 2]),
+        "K3xK2": (6, [(0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3), (0, 3), (1, 4), (2, 5)]),
+        "K4,2": (6, [(i, 4 + j) for i in range(4) for j in range(2)]),
     }
     checked = 0
     for name, (n, edges) in test_graphs.items():
@@ -296,10 +301,15 @@ def verify_theorem_2_1_duality_aldous_ff() -> dict[str, object]:
                 assert sp.simplify(qmc[d][0] - ff) == 0
                 assert sp.simplify(qmc[d][0] - sp.Rational((n - 1) + d - 1, 2)) == 0
             checked += 1
-        # Confirm strict violation of FF_2 on non-star graphs
+        # Confirm strict violation of FF_2 on all non-star graphs
         if not name.startswith("K1,"):
             ff2 = m_e - sum(levals[1 : n - 1], sp.Integer(0)) * sp.Rational(1, 2)
             assert qmc[2][0] > ff2
+        # Confirm intermediate saturation on unbalanced bipartite K_{4,2} at d=4: QMC_4 = FF_4 = 6
+        if name == "K4,2":
+            ff4 = m_e - sum(levals[1:3], sp.Integer(0)) * sp.Rational(1, 2)
+            assert sp.simplify(qmc[4][0] - 6) == 0
+            assert sp.simplify(ff4 - 6) == 0
     return {"graphs_verified": len(test_graphs), "d_checks": checked}
 
 
@@ -464,12 +474,34 @@ def verify_theorem_5_1_plateaus_and_d5_window() -> dict[str, object]:
         g4_by_d[d] = best
     assert g4_by_d[4] == g4_by_d[5] == 12
 
-    # Part C: Verify exact d=5 horizontal-merging window on K_{5x, 5x}
+    # Part C: Verify exact two-parameter d=5 horizontal-merging law:
+    # (1) Infinite odd-a persistence (t=1): mu = nu = (m,m,1), lam = (m,m,m,m,2) has c^lam_{mu,nu} >= 1
+    #     and exact gain 2a + 1 > 2a (strictly beating vertical-stack ceiling 2a for all odd a = 2m+1 >= 5!).
+    for m in range(2, 6):
+        a = 2 * m + 1
+        mu = (m, m, 1)
+        lam = (m, m, m, m, 2)
+        assert lr_positive(lam, mu, mu), f"LR failed for m={m}"
+        assert 2 * content_sum(mu) - content_sum(lam) == 2 * a + 1
+
+    # (2) General two-parameter law 2c(m,m,t) - c(m^4, 2t) = 2a + t(2-t) for valid partitions m >= 2t >= 2
+    for m in range(2, 9):
+        for t in range(1, m // 2 + 1):
+            a = 2 * m + t
+            mu = (m, m, t)
+            lam = (m, m, m, m, 2 * t)
+            g = 2 * content_sum(mu) - content_sum(lam)
+            assert g == 2 * a + t * (2 - t)
+            if t <= 2 and m <= 4:
+                assert lr_positive(lam, mu, mu)
+
     for x in range(1, 6):
         mu = (2 * x, 2 * x, x)
         lam = (2 * x,) * 5
         g = 2 * content_sum(mu) - content_sum(lam)
         assert g == -x * x + 12 * x
+        if x <= 2:
+            assert lr_positive(lam, mu, mu)
         if x == 1:
             assert g > 10 * x
         elif x == 2:
@@ -477,7 +509,7 @@ def verify_theorem_5_1_plateaus_and_d5_window() -> dict[str, object]:
         else:
             assert g < 10 * x
 
-    return {"k_aa_plateaus": k_aa_plateaus, "k2222_d4_d5_gain": 12}
+    return {"k_aa_plateaus": k_aa_plateaus, "k2222_d4_d5_gain": 12, "odd_a_d5_verified": [5, 7, 9, 11]}
 
 
 def verify_theorem_6_1_galois_shifts_and_c6_plateau() -> dict[str, object]:
@@ -502,12 +534,16 @@ def verify_theorem_6_1_galois_shifts_and_c6_plateau() -> dict[str, object]:
     assert sp.simplify(c6[6][0] - 6) == 0
 
     # Balanced double star S_{3,3} (sparse balanced bipartite tree breaking qutrit collapse!):
-    # QMC_2 = 2 + sqrt(2), QMC_3 = 3 + sqrt(2) (+1 jump!)
+    # QMC_2 = 2 + sqrt(2), QMC_3 = 3 + sqrt(2) (+1 jump!), QMC_4 = largest root of 2x^3 - 19x^2 + 56x - 50 on (2,2,1,1)
     ds = qmc_by_d_exact_irrep(6, [(0, 1), (0, 2), (0, 3), (3, 4), (3, 5)])
     s2 = sp.sqrt(2)
     assert sp.simplify(ds[2][0] - (2 + s2)) == 0
     assert sp.simplify(ds[3][0] - (3 + s2)) == 0
     assert sp.simplify(ds[3][0] - ds[2][0] - 1) == 0
+    x_sym = sp.Symbol("x")
+    cubic_roots = sp.real_roots(2 * x_sym**3 - 19 * x_sym**2 + 56 * x_sym - 50, x_sym)
+    assert ds[4][1] == (2, 2, 1, 1)
+    assert ds[4][0] == cubic_roots[-1]
 
     # Prism K_3 x K_2: QMC_2 = (7+sqrt(13))/2, QMC_3 = (11+sqrt(13))/2 (+2 jump!), QMC_4 = (13+sqrt(5))/2
     prism = qmc_by_d_exact_irrep(

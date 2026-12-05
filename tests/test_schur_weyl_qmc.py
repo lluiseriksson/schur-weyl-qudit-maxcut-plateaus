@@ -19,7 +19,7 @@ def test_ast_zero_float() -> None:
 
 def test_theorem_2_1_duality_aldous_ff() -> None:
     res = vq.verify_theorem_2_1_duality_aldous_ff()
-    assert res["graphs_verified"] == 8
+    assert res["graphs_verified"] == 13
 
 
 def test_theorem_3_1_complete_graph() -> None:
