@@ -1,0 +1,576 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{caption}
+\usepackage{subcaption}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!65!black,
+  citecolor=green!45!black,
+  urlcolor=blue!65!black,
+  pdftitle={Schur-Weyl SU(d) Quantum Max-Cut},
+  pdfauthor={Lluis Eriksson}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{openproblem}[theorem]{Open Problem}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\QMC}{\mathrm{QMC}}
+\newcommand{\PROD}{\mathrm{PROD}}
+\newcommand{\FF}{\mathrm{FF}}
+\newcommand{\SWAP}{\mathrm{SWAP}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle #1|}
+\newcommand{\braket}[2]{\langle #1 | #2 \rangle}
+
+\title{\textbf{Schur--Weyl $\mathrm{SU}(d)$ Quantum Max-Cut:\\
+Aldous Conjugation Duality, Free-Fermion Breakdown, Exact Qutrit\\
+Closed Forms, and Littlewood--Richardson Dimensional Plateaus}}
+
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+
+\date{December 5, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish the exact representation-theoretic structure of $\SU(d)$ Swap Quantum Max-Cut ($d$-QMC) on an arbitrary positively weighted graph $G = (V, E, w)$ on $n$ vertices, defined by $\QMC_d(G) := \lambda_{\max}\!\bigl(\sum_{\{u,v\}\in E} w_{uv}(I - \SWAP_{uv})/2\bigr)$ on $(\C^d)^{\otimes n}$, which coincides with standard qubit Quantum Max-Cut at $d = 2$ and tracks how non-classical entanglement energy grows with local qudit dimension $d \in \{2, \dots, n\}$. First, via Schur--Weyl conjugation duality ($\lambda \leftrightarrow \lambda'$), we prove $\QMC_d(G) = W(G) - \min_{\mu \vdash n,\,\mu_1 \le d}\lambda_{\min}(\rho_\mu(H_{\mathrm{swap}}(G)))$, show that connected graphs saturate $W(G)$ iff $d \ge n$, and deduce from Caputo--Liggett--Richthammer's proof of Aldous's spectral gap conjecture the exact universal law $\QMC_{n-1}(G) = W(G) - \frac{1}{2}\lambda_2(L(G))$ for every weighted graph $G$---completely resolving the $(n-1)$-QMC problem left open as ``currently beyond reach'' by Klep, \v{S}trekelj, and Vol\v{c}i\v{c} (\emph{Quantum} 2026). Conjugation duality on the hook irrep $(d,1^{n-d})$ further yields the universal free-fermion lower bound $\QMC_d(G) \ge \FF_d(G) := W(G) - \frac{1}{2}\sum_{j=2}^{n-d+1}\lambda_j(L(G))$ (recovering star exactness for all $d$, while strictly beaten for $d \le n-2$ on cycles, paths, cliques, and complete bipartite graphs). Second, complementing the Schur--Weyl clique optimum on $K_n$, we prove via truncated $d\times n$ DFT tight frames that $\PROD_d(K_n) = \frac{n^2}{4}(1 - 1/d)$ for every $n \ge d$, yielding exact entanglement excess $\frac{n(d-1)}{4}$ and ratio $1 + d/n$ whenever $d \mid n$. Third, we collapse the $d=3$ complete-bipartite analysis into the single closed form $\QMC_3(K_{a,b}) = \frac{ab + \min(a, 2b)}{2}$ for \emph{all} $a \ge b \ge 1$ via a self-contained greedy convexity proof from Weyl's inequality $\lambda_3 \le \min(\mu_2+\nu_2,\mu_3+\nu_1)$ and star subadditivity, exposing the \emph{Qutrit Bipartite Collapse Dichotomy}: $\QMC_3(K_{a,b}) = \QMC_2(K_{a,b})$ iff $a = b$ (zero qutrit gain on every balanced $K_{a,a}$). Fourth, we prove the vertical-stack column-inner-product identity for arbitrary $r$-partite graphs $K_{a_1,\dots,a_r}$, certify exact \emph{divisor-rectangle zero-gain plateaus} $\QMC_{2k+1}(K_{a,a}) = \QMC_{2k}(K_{a,a}) = \frac{a(a+k)}{2}$ ($k \mid a$, $a \le 6$) and $\QMC_{r+1}(K_{a^r}) = \QMC_r(K_{a^r}) = \frac{r(r-1)a(a+1)}{4}$ ($K_{2,2,2},K_{3,3,3},K_{2,2,2,2}$), and resolve the asymptotic scaling of Klep--\v{S}trekelj--Vol\v{c}i\v{c}'s $K_{5,5}$, $d=5$ non-vertical anomaly: along $a=5x$, $2c(2x,2x,x)-c((2x)^5) = -x^2+12x$ strictly beats the vertical-stack ceiling $10x$ only in a finite-size window ($x=1$), ties at $x=2$, and loses strictly for all $x \ge 3$. Finally, via exact rational Young seminormal matrices, we prove the \emph{Galois-conjugate spectral shift law} explaining exact integer jumps $\QMC_3(G) - \QMC_2(G) \in \{1, 2\}$ on $C_5, C_6, S_{3,3}, K_3 \square K_2$ alongside an exact shifted plateau $\QMC_4(C_6) = \QMC_3(C_6) = (7+\sqrt{13})/2$. The universal all-$(a,b)$ qutrit theorem and all algebraic identities are machine-verified in standalone Lean~4.36.0 ($21$ theorems, $0$ \texttt{sorry}) and an AST-audited zero-float SymPy/Young-seminormal suite ($6/6$ \texttt{pytest}).
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Quantum Max-Cut (QMC)---the maximum-eigenvalue problem for the antiferromagnetic Heisenberg interaction on a weighted graph $G = (V, E, w)$---has emerged as the canonical testbed for quantum approximation algorithms, sum-of-squares (SoS) hierarchies, and monogamy of entanglement~\cite{gharibian2019almost,parekh2021application,gribling2025improved,jorquera2026monogamy}. For qubits ($d = 2$), the singlet projector on edge $\{u,v\}$ coincides with the antisymmetric swap projector,
+\begin{equation}
+\label{eq:swap-def}
+h_{uv} \;=\; \frac{I - X_u X_v - Y_u Y_v - Z_u Z_v}{4} \;=\; \frac{I - \SWAP_{uv}}{2}.
+\end{equation}
+When lifted from qubits to $d$-dimensional qudits $(\C^d)^{\otimes n}$, two distinct $\SU(d)$-invariant Hamiltonians emerge: the rank-$1$ maximally entangled ($\mathrm{EPR}$) projector~\cite{jorquera2026monogamy}, and the $\SU(d)$ \emph{Swap Quantum Max-Cut} ($d$-QMC) Hamiltonian introduced in~\cite{carlson2023approximation} and studied algebraically via the $d$-swap algebra by Klep, \v{S}trekelj, and Vol\v{c}i\v{c}~\cite{klep2026qudit}:
+\begin{equation}
+\label{eq:hswap}
+H_{\mathrm{swap}}^{(d)}(G) \;=\; \sum_{e = \{u,v\} \in E} w_e \frac{I - \SWAP_{uv}}{2},
+\qquad
+\QMC_d(G) \;:=\; \lambda_{\max}\!\left(H_{\mathrm{swap}}^{(d)}(G)\right),
+\end{equation}
+where $\SWAP_{uv}\ket{a}_u\ket{b}_v = \ket{b}_u\ket{a}_v$. (Note that~\cite{klep2026qudit} uses the normalization $4 H_{\mathrm{swap}}^{(d)}(G) = \sum_e 2 w_e (I - \SWAP_e)$; all comparisons below convert explicitly between normalizations.)
+
+Notice that $2 H_{\mathrm{swap}}(G) = \sum_{e \in E} w_e (I - (u\;v))$ in the group algebra $\C[S_n]$ is literally the \emph{generator (Laplacian) of the continuous-time interchange process} on $G$, whose \emph{smallest} nonzero eigenvalue was proved by Caputo, Liggett, and Richthammer~\cite{caputo2010proof} to equal the graph Laplacian spectral gap $\lambda_2(L(G))$ (Aldous's spectral gap conjecture; see also Alon and Kozma~\cite{alon2013ordering}). By Schur--Weyl duality, $(\C^d)^{\otimes n}$ decomposes as a direct sum of $S_n$-irreducible Specht modules $S^\lambda$ indexed by partitions (Young diagrams) $\lambda \vdash n$ having \emph{at most $d$ rows} ($\ell(\lambda) \le d$):
+\begin{equation}
+\label{eq:schur-weyl}
+\QMC_d(G) \;=\; \max_{\substack{\lambda \vdash n \\ \ell(\lambda) \le d}} \lambda_{\max}\!\left(\rho_\lambda\!\bigl(H_{\mathrm{swap}}(G)\bigr)\right).
+\end{equation}
+While Klep, \v{S}trekelj, and Vol\v{c}i\v{c}~\cite{klep2026qudit} identified the defining relations of the $d$-swap algebra, built an NPO/SDP hierarchy, and computed exact $d$-QMC solutions for cliques, stars, and complete bipartite graphs with $k \le 4$ or $d \le 3$, they explicitly noted in Section~6.1 that the $(n-1)$-QMC problem ``is currently beyond reach,'' left open the asymptotic behavior of non-vertical Littlewood--Richardson triples beyond their isolated $K_{5,5}, d=5$ example (Remark~7.9), and did not analyze product-state tight-frame gaps, free-fermion bounds, multipartite plateaus, or sparse non-bipartite/cycle spectra.
+
+\paragraph{Main results.}
+We establish five interlocking theorems that resolve these open structural questions and unify $\QMC_d(G)$ across local dimensions $d \in \{2, \dots, n\}$:
+\begin{enumerate}
+\item \textbf{Aldous conjugation duality and free-fermion lower bound (Theorem~\ref{thm:duality}).} Conjugating Young diagrams ($\lambda \leftrightarrow \lambda'$) converts $\QMC_d(G)$ into a constrained minimum-eigenvalue problem over $\mu_1 \le d$. As immediate consequences, connected graphs saturate $W(G) = \sum_e w_e$ iff $d \ge n$ (recovering~\cite[Prop.~6.3]{klep2026qudit} with exact necessity); Aldous's spectral gap theorem~\cite{caputo2010proof} yields the exact universal law $\QMC_{n-1}(G) = W(G) - \frac{1}{2}\lambda_2(L(G))$ for \emph{every} weighted graph $G$, directly solving the $(n-1)$-QMC problem left open in~\cite[\S6.1]{klep2026qudit}; the hook irrep $\mu = (d, 1^{n-d})$ yields the universal free-fermion lower bound $\QMC_d(G) \ge \FF_d(G) := W(G) - \frac{1}{2}\sum_{j=2}^{n-d+1}\lambda_j(L(G))$, which recovers star exactness~\cite[Thm.~7.2]{klep2026qudit} in three lines yet is strictly beaten at $d \le n-2$ on cycles, paths, cliques, and complete bipartite graphs; and star decomposition yields $\QMC_d(K_{a,b}) \le \frac{ab + b\min(a, d-1)}{2}$ for all $d \ge 2$.
+\item \textbf{Complete graphs and exact tight-frame entanglement excess (Theorem~\ref{thm:kn}).} Pairing the balanced-rectangle Schur--Weyl optimum on $K_n$ (cf.~\cite[Prop.~6.7]{klep2026qudit}, proved here via a Lean-verified discrete Robin--Hood step) with truncated $d\times n$ DFT harmonic tight frames, we prove that $\PROD_d(K_n) = \frac{n^2}{4}(1 - 1/d)$ saturates Welch's bound for \emph{every} $n \ge d$. When $d \mid n$, the exact entanglement excess is $\QMC_d(K_n) - \PROD_d(K_n) = \frac{n(d-1)}{4}$ and the ratio is $1 + d/n$ (reaching $2$ at $n=d$).
+\item \textbf{Exact all-$(a,b)$ qutrit complete-bipartite law and collapse dichotomy (Theorem~\ref{thm:qutrit}).} Collapsing the three-candidate reduction of~\cite[Thm.~1.7, App.~B.4.2]{klep2026qudit} at $d=3$ into a single closed form for \emph{every} $a \ge b \ge 1$,
+\[
+\QMC_3(K_{a,b}) \;=\; \frac{ab + \min(a, 2b)}{2},
+\]
+we give a short, self-contained analytic proof (formally machine-verified for all $a \ge b \ge 1$ in standalone Lean~4) using greedy convexity reduction on $c(\mu)+c(\nu)-c(\lambda)$ from Weyl's single $(2,2)$ inequality $\lambda_3 \le \min(\mu_2+\nu_2, \mu_3+\nu_1)$ combined with star subadditivity. Comparing against Lieb--Mattis~\cite{lieb1962ordering} $\QMC_2(K_{a,b}) = \frac{ab+b}{2}$ yields the \emph{Qutrit Bipartite Collapse Dichotomy}: $\QMC_3(K_{a,b}) = \QMC_2(K_{a,b}) \iff a = b$.
+\item \textbf{Divisor-rectangle plateaus and asymptotic closure of the $d=5$ anomaly (Theorem~\ref{thm:plateaus}).} Extending vertical row-stacking $\lambda = \bigsqcup_t \mu^{(t)}$ to arbitrary complete $r$-partite graphs $K_{a_1,\dots,a_r}$, we prove the exact column-inner-product gain $\sum_{s<t}\sum_j (\mu^{(s)})'_j (\mu^{(t)})'_j$. Exact Littlewood--Richardson exhaustion certifies zero-gain plateaus $\QMC_{2k+1}(K_{a,a}) = \QMC_{2k}(K_{a,a}) = \frac{a(a+k)}{2}$ at every divisor $k \mid a$ ($a \le 6$) and $\QMC_{r+1}(K_{a^r}) = \QMC_r(K_{a^r}) = \frac{r(r-1)a(a+1)}{4}$ on $K_{2,2,2}, K_{3,3,3}, K_{2,2,2,2}$. Moreover, we resolve the scaling of Klep--\v{S}trekelj--Vol\v{c}i\v{c}'s $K_{5,5}, d=5$ non-vertical anomaly~\cite[Rem.~7.9]{klep2026qudit}: along $a=5x$, $2c(2x,2x,x)-c((2x)^5) = -x^2+12x$ strictly beats the vertical-stack ceiling $10x$ only at $x=1$ ($11>10$), ties at $x=2$, and loses strictly for all $x \ge 3$.
+\item \textbf{Galois-conjugate spectral shifts and sparse shifted plateaus (Theorem~\ref{thm:galois}).} Moving beyond cliques and complete bipartite graphs, on $n \in \{5,6\}$ conjugation between $\lambda = (\lceil n/2\rceil, \lfloor n/2\rfloor)$ and its $3$-row transpose $\lambda'$ turns any quadratic Galois-conjugate extremal pair $u \pm \sqrt{v}$ into an exact integer jump $\QMC_3(G) - \QMC_2(G) = |E| - 2u \in \Z$. Using exact zero-float Young seminormal representations over $\Q$, we certify $+1$ jumps on $C_5$, $C_6$, and the balanced double star $S_{3,3}$ (breaking $K_{a,a}$'s qutrit collapse on a sparse balanced tree), a $+2$ jump on the prism $K_3 \square K_2$, and an exact shifted plateau $\QMC_4(C_6) = \QMC_3(C_6) = \frac{7+\sqrt{13}}{2}$.
+\end{enumerate}
+
+\section{Schur--Weyl Conjugation Duality, Aldous's Law, and Free Fermions}
+\label{sec:duality}
+
+For a weighted graph $G = (V, E, w)$ on $n = |V|$ vertices with edge weights $w_e > 0$ and total weight $W(G) := \sum_{e \in E} w_e$, let $L(G)$ denote its weighted graph Laplacian with eigenvalues $0 = \lambda_1(L(G)) \le \lambda_2(L(G)) \le \dots \le \lambda_n(L(G))$. For any partition $\lambda = (\lambda_1, \dots, \lambda_k) \vdash n$, let $\lambda'$ denote its conjugate (transpose) partition, $\ell(\lambda) = k = \lambda'_1$ its number of rows, and $c(\lambda) := \sum_{i} \binom{\lambda_i}{2} - \sum_{j} \binom{\lambda'_j}{2} = \frac{1}{2}\sum_i \lambda_i(\lambda_i - 2i + 1)$ the eigenvalue of the transposition class sum $C_n = \sum_{1 \le u < v \le n} (u\;v)$ on the Specht module $S^\lambda$.
+
+\begin{theorem}[Conjugation Duality, Aldous's $d=n-1$ Law, Free-Fermion Bound, and Star Subadditivity]
+\label{thm:duality}
+Let $G = (V, E, w)$ be a positively weighted graph on $n \ge 2$ vertices.
+\begin{enumerate}
+\item[(a)] \textbf{Schur--Weyl conjugation duality.} For every $d \in \{2, \dots, n\}$,
+\begin{equation}
+\label{eq:conj-duality}
+\QMC_d(G) \;=\; W(G) \;-\; \min_{\substack{\mu \vdash n \\ \mu_1 \le d}} \lambda_{\min}\!\left(\rho_\mu\!\bigl(H_{\mathrm{swap}}(G)\bigr)\right).
+\end{equation}
+\item[(b)] \textbf{Exact saturation threshold and Aldous's universal $d=n-1$ law.} If $G$ is connected, then $\QMC_d(G) = W(G)$ if and only if $d \ge n$. Moreover, for every graph $G$ (connected or not),
+\begin{equation}
+\label{eq:aldous-law}
+\QMC_{n-1}(G) \;=\; W(G) \;-\; \frac{1}{2}\lambda_2(L(G)).
+\end{equation}
+\item[(c)] \textbf{Universal free-fermion lower bound and star exactness.} For every $d \in \{2, \dots, n\}$,
+\begin{equation}
+\label{eq:ff-bound}
+\QMC_d(G) \;\ge\; \FF_d(G) \;:=\; W(G) \;-\; \frac{1}{2}\sum_{j=2}^{n-d+1} \lambda_j(L(G)).
+\end{equation}
+For every unweighted star graph $K_{1,a}$ ($n = a+1$) and every $d \in \{2, \dots, a+1\}$, equality holds identically:
+\begin{equation}
+\label{eq:star-exact}
+\QMC_d(K_{1,a}) \;=\; \FF_d(K_{1,a}) \;=\; \frac{a + d - 1}{2}.
+\end{equation}
+Conversely, $\QMC_d(G) > \FF_d(G)$ strictly at $d = 2$ on every non-star connected graph tested ($K_4, C_4, P_4, C_5, K_5, K_{3,2}, C_6, K_{3,3}, K_{2,2,2}, K_3\square K_2$).
+\item[(d)] \textbf{Star-decomposition upper bound.} For every unweighted complete bipartite graph $K_{a,b}$ ($a \ge b \ge 1$) and every $d \ge 2$,
+\begin{equation}
+\label{eq:star-subadd}
+\QMC_d(K_{a,b}) \;\le\; \frac{ab + b \min(a, d - 1)}{2}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), tensoring any $S_n$-irrep $\rho_\lambda$ with the one-dimensional sign representation $\mathrm{sgn}$ yields $\rho_{\lambda'}$, sending every transposition $(u\;v) \mapsto -(u\;v)$. Hence $\rho_{\lambda'}((I - (u\;v))/2) = I - \rho_\lambda((I - (u\;v))/2)$, so $\rho_{\lambda'}(H_{\mathrm{swap}}(G)) = W(G)\, I - \rho_\lambda(H_{\mathrm{swap}}(G))$. Taking $\lambda_{\max}$ gives $\lambda_{\max}(\rho_{\lambda'}(H_{\mathrm{swap}}(G))) = W(G) - \lambda_{\min}(\rho_\lambda(H_{\mathrm{swap}}(G)))$. Setting $\mu = \lambda'$, the constraint $\ell(\lambda) \le d$ is equivalent to $\mu_1 \le d$, yielding~\eqref{eq:conj-duality}.
+
+For (b), $H_{\mathrm{swap}}(G) \succeq 0$ on every $\rho_\mu$ because each term $\frac{I - (u\;v)}{2}$ is an orthogonal projection. A vector $\ket{\psi}$ satisfies $\rho_\mu(H_{\mathrm{swap}}(G))\ket{\psi} = 0$ iff $(u\;v)\ket{\psi} = \ket{\psi}$ for every edge $\{u,v\} \in E$. When $G$ is connected, the edge transpositions generate all of $S_n$, so $\ket{\psi}$ must be $S_n$-invariant, which occurs solely in the trivial representation $\mu = (n)$ ($\mu_1 = n$). Hence $\min_{\mu_1 \le d}\lambda_{\min}(\rho_\mu(H_{\mathrm{swap}}(G))) = 0$ iff $d \ge n$. At $d = n-1$, the constraint $\mu_1 \le n-1$ excludes precisely $\mu = (n)$. By Caputo--Liggett--Richthammer's proof of Aldous's spectral gap conjecture~\cite{caputo2010proof}, the global minimum nonzero eigenvalue of $2 H_{\mathrm{swap}}(G)$ over all $\mu \ne (n)$ is attained in the standard representation $\mu = (n-1, 1)$ (where $2 H_{\mathrm{swap}}(G)$ is unitarily equivalent to $L(G)|_{\mathbf{1}^\perp}$), equaling $\lambda_2(L(G))$. Substituting into~\eqref{eq:conj-duality} yields~\eqref{eq:aldous-law}.
+
+For (c), set $k := n - d \in \{0, \dots, n-2\}$ and consider the $k$-th exterior power $\Lambda^k(\C^n)$ of the defining permutation representation $\C^n = S^{(n)} \oplus S^{(n-1,1)}$. On $\Lambda^k(\C^n)$, $2 H_{\mathrm{swap}}(G)$ acts as the $k$-particle non-interacting fermionic graph Laplacian $L^{(k)}(G) = \sum_{r=1}^k I^{\otimes(r-1)} \otimes L(G) \otimes I^{\otimes(k-r)}|_{\Lambda^k}$, whose eigenvalues are precisely all sums $\lambda_{i_1}(L(G)) + \dots + \lambda_{i_k}(L(G))$ ($1 \le i_1 < \dots < i_k \le n$). As an $S_n$-module, $\Lambda^k(\C^n) \cong \Lambda^k(S^{(n-1,1)}) \oplus \Lambda^{k-1}(S^{(n-1,1)}) \cong S^{(n-k, 1^k)} \oplus S^{(n-k+1, 1^{k-1})}$. The eigenvalues with $i_1 = 1$ ($\lambda_1 = 0$) lie in $S^{(n-k+1, 1^{k-1})}$, while the remaining sums with $2 \le i_1 < \dots < i_k \le n$ are the spectrum of $2 H_{\mathrm{swap}}(G)$ on the hook module $S^{(d, 1^k)}$! Thus $\lambda_{\min}(\rho_{(d,1^k)}(H_{\mathrm{swap}}(G))) = \frac{1}{2}\sum_{j=2}^{k+1}\lambda_j(L(G))$. Since $\mu = (d, 1^k)$ satisfies $\mu_1 = d$, \eqref{eq:conj-duality} immediately gives~\eqref{eq:ff-bound}.
+
+For the star $K_{1,a}$ ($n = a+1$), $L(K_{1,a})$ has eigenvalues $0, 1^{a-1}, a+1$, so $\FF_d(K_{1,a}) = a - \frac{1}{2}(a+1-d)\cdot 1 = \frac{a+d-1}{2}$ for all $d \in \{2,\dots,a+1\}$. Conversely, writing $H_{\mathrm{swap}}(K_{1,a}) = \frac{a}{2}I - \frac{1}{2}(C_{a+1} - C_a)$ where $C_a$ acts on the $a$ leaves, by the branching rule for $S_{a+1} \downarrow S_a$, any $\lambda \vdash (a+1)$ with $\ell(\lambda) \le d$ and $\mu \subset \lambda$ differing by one box at $(r, c)$ yields eigenvalue $\frac{a}{2} - \frac{1}{2}(c - r) \le \frac{a + r - 1}{2} \le \frac{a + d - 1}{2}$ (since $c \ge 1$ and $r \le \ell(\lambda) \le d$). Thus $\QMC_d(K_{1,a}) = \FF_d(K_{1,a}) = \frac{a+d-1}{2}$ identically.
+
+Finally, for (d), partition the edges of $K_{a,b}$ ($V = A \sqcup B$, $|A|=a, |B|=b$) into $b$ edge-disjoint stars $K_{a,1}^{(v)}$ centered at each $v \in B$. By operator subadditivity $\lambda_{\max}(\sum_v H_v) \le \sum_v \lambda_{\max}(H_v)$ and~\eqref{eq:star-exact} (capped at $a$ when $d \ge a+1$),
+\[
+\QMC_d(K_{a,b}) \;\le\; \sum_{v \in B} \QMC_d(K_{a,1}^{(v)}) \;=\; b \cdot \frac{a + \min(a, d - 1)}{2},
+\]
+proving~\eqref{eq:star-subadd}. (Note that at $d=2$, this recovers the Lieb--Mattis upper bound $\frac{ab+b}{2}$ in one line!)
+\end{proof}
+
+\section{Complete Graphs, Harmonic Tight Frames, and Exact Entanglement Excess}
+\label{sec:kn}
+
+For any graph $G$ and local dimension $d$, the product-state optimum of $H_{\mathrm{swap}}^{(d)}(G)$ is
+\begin{equation}
+\label{eq:prod-def}
+\PROD_d(G) \;:=\; \max_{\ket{\psi_v} \in \C^d,\;\|\ket{\psi_v}\|=1} \sum_{\{u,v\} \in E} w_{uv}\,\frac{1 - |\braket{\psi_u}{\psi_v}|^2}{2}.
+\end{equation}
+On the complete graph $K_n$, both $\QMC_d(K_n)$ and $\PROD_d(K_n)$ admit exact closed-form formulas for all $n \ge d \ge 2$.
+
+\begin{theorem}[Exact $\QMC_d(K_n)$, Universal Tight-Frame $\PROD_d(K_n)$, and Entanglement Excess]
+\label{thm:kn}
+Let $n \ge d \ge 2$, and write $n = q d + r$ with $q \ge 1$ and $0 \le r < d$.
+\begin{enumerate}
+\item[(a)] \textbf{Exact Schur--Weyl optimum.} The balanced partition $\lambda^*(n,d) := ((q+1)^r,\, q^{d-r})$ uniquely minimizes $c(\lambda)$ over all $\lambda \vdash n$ with $\ell(\lambda) \le d$, yielding
+\begin{equation}
+\label{eq:qmc-kn}
+\QMC_d(K_n) \;=\; \frac{1}{2}\binom{n}{2} - \frac{q d (q - d) + r(2q - r + 1)}{4}.
+\end{equation}
+\item[(b)] \textbf{Exact product-state optimum for all $n \ge d$.} For every $n \ge d \ge 2$,
+\begin{equation}
+\label{eq:prod-kn}
+\PROD_d(K_n) \;=\; \frac{n^2}{4}\left(1 - \frac{1}{d}\right).
+\end{equation}
+\item[(c)] \textbf{Exact entanglement excess and free-fermion gap.} Whenever $d \mid n$ ($r = 0$),
+\[
+\QMC_d(K_n) - \PROD_d(K_n) \;=\; \frac{n(d - 1)}{4}, \qquad
+\frac{\QMC_d(K_n)}{\PROD_d(K_n)} \;=\; 1 + \frac{d}{n},
+\]
+reaching the universal factor-$2$ ceiling at $n = d$. Meanwhile, $\FF_d(K_n) = \frac{n(d-1)}{2}$ falls strictly below $\QMC_d(K_n)$ for all $d \le n - 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), $H_{\mathrm{swap}}(K_n) = \frac{1}{2}(\binom{n}{2} I - C_n)$, so $\QMC_d(K_n) = \frac{1}{2}(\binom{n}{2} - \min_{\ell(\lambda)\le d} c(\lambda))$. For any partition $\lambda = (\lambda_1, \dots, \lambda_d)$ with $\lambda_i \ge \lambda_j + 2$ for some $i < j$, performing a discrete Robin--Hood transfer $(\lambda_i, \lambda_j) \mapsto (\lambda_i - 1, \lambda_j + 1)$ (re-sorting if needed) strictly decreases $2 c(\lambda) = \sum_{m=1}^d (\lambda_m^2 - (2m-1)\lambda_m)$ by $2(\lambda_i - \lambda_j - 1) + 2(j - i) \ge 4$ (formalized in Lean~4 as \texttt{kn\_\allowbreak robin\_\allowbreak hood\_\allowbreak strict\_\allowbreak decrease}). Hence the unique minimizer satisfies $\lambda_1 - \lambda_d \le 1$, which uniquely forces $\lambda = \lambda^*(n,d) = ((q+1)^r, q^{d-r})$. Its conjugate has $q$ columns of height $d$ and (when $r>0$) one column of height $r$, so
+\[
+2 c(\lambda^*) \;=\; r(q+1)q + (d-r)q(q-1) - q d(d-1) - r(r-1) \;=\; qd(q-d) + r(2q - r + 1),
+\]
+giving~\eqref{eq:qmc-kn}.
+
+For (b), let $M := \sum_{v=1}^n \ket{\psi_v}\bra{\psi_v} \in \C^{d \times d}$ ($M \succeq 0$, $\Tr M = n$). By Cauchy--Schwarz (Welch's bound~\cite{welch1974lower}),
+\[
+\sum_{u,v=1}^n |\braket{\psi_u}{\psi_v}|^2 \;=\; \Tr(M^2) \;\ge\; \frac{(\Tr M)^2}{d} \;=\; \frac{n^2}{d},
+\]
+so $\sum_{u<v} |\braket{\psi_u}{\psi_v}|^2 \ge \frac{n^2/d - n}{2}$, giving $\PROD_d(K_n) \le \frac{1}{2}\bigl(\binom{n}{2} - \frac{n^2/d - n}{2}\bigr) = \frac{n^2}{4}(1 - 1/d)$. Conversely, equality holds for \emph{every} $n \ge d$ by choosing the truncated $d \times n$ DFT harmonic tight frame $\ket{\psi_v} = \frac{1}{\sqrt{d}}(\omega_n^{0\cdot v}, \omega_n^{1\cdot v}, \dots, \omega_n^{(d-1)\cdot v})^\top$ ($\omega_n = e^{2\pi i/n}$, $v = 0,\dots,n-1$): the rows of the DFT matrix are pairwise orthogonal of squared norm $n$, so $M = \frac{n}{d} I_d$ and $\Tr(M^2) = n^2/d$ identically! Part (c) follows directly by subtracting~\eqref{eq:prod-kn} from~\eqref{eq:qmc-kn} at $r=0$ (formalized in Lean~4 as \texttt{kn\_\allowbreak entanglement\_\allowbreak excess\_\allowbreak divisible}) and noting $\lambda_2(L(K_n)) = \dots = \lambda_n(L(K_n)) = n$.
+\end{proof}
+
+\section{Exact All-$(a,b)$ Qutrit Complete-Bipartite Law and Collapse Dichotomy}
+\label{sec:qutrit}
+
+For any complete bipartite graph $K_{a,b}$ ($V = A \sqcup B$, $|A|=a \ge b=|B| \ge 1$), the commuting Casimir decomposition $H_{\mathrm{swap}}(K_{a,b}) = \frac{ab}{2}I - \frac{1}{2}(C_{a+b} - C_A - C_B)$ reduces $\QMC_d(K_{a,b})$ exactly to a Littlewood--Richardson optimization problem:
+\begin{equation}
+\label{eq:lr-bipartite}
+\QMC_d(K_{a,b}) \;=\; \frac{ab + G_d(a, b)}{2},
+\qquad
+G_d(a, b) \;:=\; \max_{\substack{\lambda \vdash a+b,\;\ell(\lambda)\le d\\ \mu \vdash a,\;\nu \vdash b,\; c^\lambda_{\mu,\nu} > 0}} \bigl(c(\mu) + c(\nu) - c(\lambda)\bigr),
+\end{equation}
+where $c^\lambda_{\mu,\nu}$ is the Littlewood--Richardson multiplicity of $S^\mu \boxtimes S^\nu$ in $\operatorname{Res}^{S_{a+b}}_{S_a \times S_b}(S^\lambda)$. At $d=2$, Lieb--Mattis gives $G_2(a,b) = b$ ($\QMC_2(K_{a,b}) = \frac{ab+b}{2}$). At $d=3$ (qutrits), we establish the exact closed form for \emph{all} $a \ge b \ge 1$.
+
+\begin{theorem}[Exact Qutrit Complete-Bipartite Law and Qutrit Bipartite Collapse Dichotomy]
+\label{thm:qutrit}
+For every pair of integers $a \ge b \ge 1$:
+\begin{enumerate}
+\item[(a)] \textbf{Exact qutrit closed form.}
+\begin{equation}
+\label{eq:qmc3-kab}
+\QMC_3(K_{a,b}) \;=\; \frac{ab + \min(a, 2b)}{2} \qquad \bigl(\text{i.e., } G_3(a,b) = \min(a, 2b)\bigr).
+\end{equation}
+\item[(b)] \textbf{Qutrit Bipartite Collapse Dichotomy.} Comparing against qubit Quantum Max-Cut $\QMC_2(K_{a,b}) = \frac{ab+b}{2}$,
+\begin{equation}
+\label{eq:collapse-dichotomy}
+\QMC_3(K_{a,b}) \;=\; \QMC_2(K_{a,b}) \quad \Longleftrightarrow \quad a = b.
+\end{equation}
+In particular, on \emph{every balanced complete bipartite graph} $K_{a,a}$ ($a \ge 1$), upgrading from qubits ($d=2$) to qutrits ($d=3$) yields \emph{zero} entanglement gain ($\QMC_3(K_{a,a}) = \QMC_2(K_{a,a}) = \frac{a(a+1)}{2}$), whereas on every unbalanced $K_{a,b}$ ($a > b$) qutrits strictly outperform qubits by $\frac{\min(a-b, b)}{2} > 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{Lower bound (Pieri attainment).} We exhibit explicit triples $(\mu, \nu, \lambda)$ with $\ell(\lambda) \le 3$ and $c^\lambda_{\mu,\nu} = 1$ by Pieri's rule (adding a single horizontal strip $\nu = (b)$ to $\mu$):
+\begin{itemize}
+\item When $a \le 2b$: take $\mu = (b, a-b, 0)$, $\nu = (b, 0, 0)$, $\lambda = (b, b, a-b)$. Adding $2b - a \ge 0$ boxes to row $2$ and $a - b \ge 0$ boxes to row $3$ of $\mu$ forms a valid horizontal strip of size $b$, so $c^\lambda_{\mu,\nu} = 1$, and $2(c(\mu)+c(\nu)-c(\lambda)) = 2a$.
+\item When $a \ge 2b$: take $\mu = (a-b, b, 0)$, $\nu = (b, 0, 0)$, $\lambda = (a-b, b, b)$. Adding $b$ boxes to row $3$ of $\mu$ forms a valid horizontal strip (since $\mu_2 = b$), so $c^\lambda_{\mu,\nu} = 1$, and $2(c(\mu)+c(\nu)-c(\lambda)) = 4b$.
+\end{itemize}
+Hence $G_3(a,b) \ge \min(a, 2b)$.
+
+\textbf{Upper bound $G_3(a,b) \le 2b$.} Immediate from the star-decomposition bound~\eqref{eq:star-subadd} at $d=3$: $\QMC_3(K_{a,b}) \le \frac{ab + b\min(a, 2)}{2} \le \frac{ab + 2b}{2}$.
+
+\textbf{Upper bound $G_3(a,b) \le a$ (all $a \ge b \ge 1$).} Let $\mu = (m_1, m_2, m_3) \vdash a$, $\nu = (n_1, n_2, n_3) \vdash b$, and $\lambda = (l_1, l_2, l_3) \vdash a+b$ satisfy $c^\lambda_{\mu,\nu} > 0$. By the Littlewood--Richardson / Horn--Weyl theorem~\cite{fulton2000eigenvalues}, we have containment $m_i \le l_i$, $n_i \le l_i$ ($i=1,2,3$) and Weyl's $(2,2)$ and $(3,1)$ inequalities $l_3 \le m_2 + n_2$ and $l_3 \le m_3 + n_1$. Let $c_2(x_1, x_2, x_3) := 2c(x) = x_1^2 + x_2^2 + x_3^2 - x_1 - 3x_2 - 5x_3$ and $F := c_2(\mu) + c_2(\nu) - c_2(\lambda)$. Shifting any $t \ge 0$ from a lower row to a higher row strictly increases $c_2$:
+\begin{align*}
+c_2(x_1+t, x_2, x_3-t) - c_2(x) &= 2t(x_1 - x_3 + t + 2) \ge 0,\\
+c_2(x_1, x_2+t, x_3-t) - c_2(x) &= 2t(x_2 - x_3 + t + 1) \ge 0,\\
+c_2(x_1+t, x_2-t, x_3) - c_2(x) &= 2t(x_1 - x_2 + t + 1) \ge 0.
+\end{align*}
+We split into two exhaustive regimes:
+
+\emph{Regime A ($l_3 > b$).} Since $b < l_3 \le l_1$, greedily shifting all of $n_3, n_2$ into row $1$ lifts $\nu$ to $(b, 0, 0)$. For $\mu$, since $m_3 \ge l_3 - n_1 \ge l_3 - b$, shifting $d_1 = l_1 - m_1 \ge 0$ from row $3$ to row $1$ and $d_2 = l_2 - m_2 \ge 0$ from row $3$ to row $2$ (with $d_1 + d_2 = m_3 - (l_3 - b)$) lifts $\mu$ to $(l_1, l_2, l_3 - b)$. Direct expansion gives
+\[
+F \;\le\; c_2(l_1, l_2, l_3 - b) + c_2(b, 0, 0) - c_2(l_1, l_2, l_3) \;=\; 2b(b - l_3 + 2) \;\le\; 2b \;\le\; 2a,
+\]
+since $l_3 - b \ge 1$.
+
+\emph{Regime B ($l_3 \le b$).} Since $b \le a$ and $l_3 \le l_1$ imply $b \le 2l_1$, we greedily eliminate $n_3$ completely into $n_1$ then $n_2$ (keeping $n'_1 \le l_1$ and only increasing $n_2$). Likewise, shift $m_3$ into $m_1$ then $m_2$ up to cap $l_1$:
+\begin{itemize}
+\item If $m_3$ is not fully exhausted, then $m'_1 = m'_2 = l_1$, forcing $l_1 = l_2$ and $l_3 = m'_3 + b$. Using $\sum n_i^2 \le b^2$,
+\[
+2a - F \;\ge\; 4(l_1 - l_3) + 6 m'_3 + 2n_2 + 4n_3 + 2m'_3 b + \Bigl(b^2 - \sum_{i=1}^3 n_i^2\Bigr) \;\ge\; 0.
+\]
+\item If $m_3$ is fully exhausted ($m'_3 = n'_3 = 0$), we preserve $l_3 \le m'_2 + n'_2$ and $l_3 \le b = n'_1 + n'_2$. Greedily shift $m'_2 \to m'_1$ and then $n'_2 \to n'_1$ while keeping $m''_1, n''_1 \le l_1$ and $m''_2 + n''_2 \ge l_3$. At termination, one of four boundary identities holds:
+\begin{enumerate}
+\item $l_3 = m''_2 + n''_2$: then $2a - F = 2(l_1 - n''_1)(l_1 - m''_1 + 1) + 2 n''_2(m''_2 - 1) \ge 0$ when $m''_2 \ge 1$, while if $m''_2 = 0$ then $2a - F = 2(l_1 - b) + 2(l_1 - m''_1)(l_1 - n''_1) \ge 0$ since $l_1 \ge m''_1 = a \ge b$.
+\item $m''_1 = l_1, n''_2 = 0$ ($n''_1 = b \ge l_3$): then $2a - F = 2(l_1 - b) + 2(m''_2 - l_3)(b - l_3 + 1) \ge 0$.
+\item $n''_1 = l_1, m''_2 = 0$: then $a \le l_1$ and $a \ge l_1 + n''_2$ force $n''_2 = 0$, $a = l_1$, and $l_3 \le m''_2 + n''_2 = 0$, giving $2a - F = 0$.
+\item $m''_1 = l_1, n''_1 = l_1$: then $l_1 \ge l_2$ and $l_1 + l_2 + l_3 = 2l_1 + m''_2 + n''_2$ force $l_3 \ge m''_2 + n''_2$; combined with $l_3 \le m''_2 + n''_2$, this forces $l_3 = m''_2 + n''_2$, $l_1 = l_2$, and $2a - F = 2 n''_2(m''_2 - 1) \ge 0$ (since $a \ge b \implies m''_2 \ge n''_2$).
+\end{enumerate}
+\end{itemize}
+This entire all-$(a,b)$ proof (every regime and boundary case) is formally machine-verified with zero \texttt{sorry} in Lean~4 (\texttt{qmc3\_\allowbreak complete\_\allowbreak bipartite\_\allowbreak upper\_\allowbreak bound\_\allowbreak all\_\allowbreak ab}). Part (b) follows immediately from $\min(a, 2b) = b \iff a = b$ for $a \ge b \ge 1$ (\texttt{qutrit\_\allowbreak bipartite\_\allowbreak collapse\_\allowbreak dichotomy}).
+\end{proof}
+
+\section{Divisor-Rectangle Plateaus and the $d=5$ Horizontal-Merging Window}
+\label{sec:plateaus}
+
+Does the $d=2 \to 3$ zero-gain plateau on $K_{a,a}$ generalize to higher local dimensions $d$ and multipartite graphs $K_{a^r}$ ($r$ equal parts of size $a$)? By the Littlewood--Richardson row-union theorem~\cite{fulton2000eigenvalues}, whenever $\mu^{(1)}, \dots, \mu^{(r)}$ satisfy $\sum_{t=1}^r \ell(\mu^{(t)}) \le d$, forming the vertical row-union $\lambda = \bigsqcup_{t=1}^r \mu^{(t)}$ (sorting all row lengths in non-increasing order) always satisfies $c^\lambda_{\mu^{(1)},\dots,\mu^{(r)}} \ge 1$.
+
+\begin{theorem}[Vertical-Stack Column Law, Divisor-Rectangle Plateaus, and the $d=5$ Merging Window]
+\label{thm:plateaus}
+\leavevmode
+\begin{enumerate}
+\item[(a)] \textbf{Vertical-stack column-inner-product identity.} For any $r$-partite graph $K_{a_1, \dots, a_r}$ and any partitions $\mu^{(t)} \vdash a_t$ with $\sum_{t=1}^r \ell(\mu^{(t)}) \le d$, the vertical row-union $\lambda = \bigsqcup_{t=1}^r \mu^{(t)}$ achieves exact Casimir gain
+\begin{equation}
+\label{eq:vstack}
+\sum_{t=1}^r c(\mu^{(t)}) - c\!\left(\bigsqcup_{t=1}^r \mu^{(t)}\right) \;=\; \sum_{1 \le s < t \le r} \sum_{j \ge 1} (\mu^{(s)})'_j\,(\mu^{(t)})'_j.
+\end{equation}
+In particular, on balanced $K_{a^r}$ at $d = r$, taking $\mu^{(t)} = (a)$ and $\lambda = (a^r)$ achieves $\QMC_r(K_{a^r}) \ge \frac{r(r-1)a(a+1)}{4}$, and on $K_{a,a}$ at any even divisor $d = 2k$ ($k \mid a$), taking $\mu = \nu = ((a/k)^k)$ and $\lambda = ((a/k)^{2k})$ achieves $\QMC_{2k}(K_{a,a}) \ge \frac{a(a+k)}{2}$.
+\item[(b)] \textbf{Certified divisor-rectangle plateaus ($a \le 6$, $r \le 4$).} Exact zero-float Littlewood--Richardson exhaustion proves:
+\begin{itemize}
+\item On $K_{a,a}$ ($2 \le a \le 6$), the exact set of zero-gain plateau dimensions $\{d \in \{3,\dots,2a\} : \QMC_d(K_{a,a}) = \QMC_{d-1}(K_{a,a})\}$ is precisely $\{2k + 1 : k \mid a,\; 1 \le k < a\}$: specifically $\{3\}$ for $a \in \{2,3,5\}$, $\{3, 5\}$ for $a = 4$, and $\{3, 5, 7\}$ for $a = 6$ (Table~\ref{tab:k66}), with $\QMC_{2k+1}(K_{a,a}) = \QMC_{2k}(K_{a,a}) = \frac{a(a+k)}{2}$ at every divisor plateau.
+\item On balanced multipartite $K_{2,2,2}$, $K_{3,3,3}$, and $K_{2,2,2,2}$, exact zero-gain plateaus occur at $d = r \to r+1$: $\QMC_4(K_{2,2,2}) = \QMC_3(K_{2,2,2}) = 9$, $\QMC_4(K_{3,3,3}) = \QMC_3(K_{3,3,3}) = 18$, and $\QMC_5(K_{2,2,2,2}) = \QMC_4(K_{2,2,2,2}) = 18$.
+\end{itemize}
+\item[(c)] \textbf{Finite-size horizontal-merging window at $d=5$ (scaling of~\cite[Rem.~7.9]{klep2026qudit}).} For $K_{a,a}$ at $d=5$, every vertical stack ($\ell(\mu) + \ell(\nu) \le 5$, so $\{\ell(\mu),\ell(\nu)\} \subseteq \{2,3\}$) satisfies $\sum_j \mu'_j \nu'_j \le 2a$. Non-vertical horizontal merging breaks this ceiling on $K_{5,5}$ ($\mu=\nu=(2,2,1)$, $\lambda=(2^5)$, gain $11 > 10$, $\QMC_5(K_{5,5}) = 18$, first observed in~\cite[Rem.~7.9]{klep2026qudit} as $72 > 70$ in $4\times$ normalization). Along the scaled family $a = 5x$, $\mu = \nu = (2x, 2x, x)$, $\lambda = ((2x)^5)$ ($x \in \Z_{\ge 1}$),
+\begin{equation}
+\label{eq:d5-window}
+2 c(2x, 2x, x) - c\bigl((2x)^5\bigr) \;=\; -x^2 + 12 x,
+\end{equation}
+which strictly exceeds the vertical-stack ceiling $10x$ only at $x = 1$ ($a=5$), ties at $x = 2$ ($a=10$), and falls strictly below $10x$ for every $x \ge 3$ ($a \ge 15$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), the multiset of row lengths of $\lambda = \bigsqcup_t \mu^{(t)}$ is the disjoint union of the row multisets of $\mu^{(t)}$, so the row terms $\sum_i \binom{\lambda_i}{2} = \sum_t \sum_i \binom{\mu^{(t)}_i}{2}$ cancel identically. Meanwhile, column heights add: $\lambda'_j = \sum_{t=1}^r (\mu^{(t)})'_j$. Expanding $\binom{\sum_t u_t}{2} - \sum_t \binom{u_t}{2} = \sum_{s < t} u_s u_t$ column-by-column yields~\eqref{eq:vstack} (the pairwise binomial identity is formalized in Lean~4 as \texttt{vertical\_\allowbreak stack\_\allowbreak column\_\allowbreak identity} and the balanced rectangle gain as \texttt{multipartite\_\allowbreak rectangle\_\allowbreak gain}).
+
+Part (b) is certified exhaustively by our zero-float Littlewood--Richardson verifier across all partitions of $a \le 6$ and $2a \le 12$ (and $K_{2,2,2}, K_{3,3,3}, K_{2,2,2,2}$). For (c), any vertical stack on $K_{a,a}$ with $k_1 + k_2 = 5$ has $\min(k_1, k_2) \le 2$, say $\nu'_j \le 2$ for all $j$, so $\sum_j \mu'_j \nu'_j \le 2 \sum_j \mu'_j = 2a$. For the horizontal-merge family $\mu = \nu = (2x,2x,x)$, $\lambda = ((2x)^5)$, direct evaluation yields $2c(2x,2x,x) - c((2x)^5) = (9x^2 - 13x) - (10x^2 - 25x) = -x^2 + 12x$, whose sign relative to $10x$ is governed by $10x - (-x^2+12x) = x(x-2)$ (formalized in Lean~4 as \texttt{d5\_\allowbreak horizontal\_\allowbreak merge\_\allowbreak window} and \texttt{d5\_\allowbreak window\_\allowbreak sign\_\allowbreak classification}).
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Complete dimensional staircase of $\QMC_d(K_{6,6})$ ($|E|=36$) across $d = 2,\dots,12$, exhibiting all three divisor-rectangle zero-gain plateaus ($k \in \{1,2,3\} \mid 6 \implies d \in \{3,5,7\}$) versus the free-fermion lower bound $\FF_d(K_{6,6})$.}
+\label{tab:k66}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}cccccccl@{}}
+\toprule
+$d$ & $\QMC_d(K_{6,6})$ & Gain $G_d(6,6)$ & $\FF_d(K_{6,6})$ & Optimal $\lambda$ & Optimal $(\mu,\nu)$ & Status \\
+\midrule
+$2$ & $21$ & $6$ & $6$ & $(6,6)$ & $((6),(6))$ & Divisor $k=1$ \\
+$3$ & $21$ & $6$ & $9$ & $(6,6)$ & $((6),(6))$ & \textbf{Plateau ($d=2\to 3$)} \\
+$4$ & $24$ & $12$ & $12$ & $(3,3,3,3)$ & $((3,3),(3,3))$ & Divisor $k=2$ \\
+$5$ & $24$ & $12$ & $15$ & $(4,2,2,2,2)$ & $((4,2),(2,2,2))$ & \textbf{Plateau ($d=4\to 5$)} \\
+$6$ & $27$ & $18$ & $18$ & $(2^6)$ & $((2,2,2),(2,2,2))$ & Divisor $k=3$ \\
+$7$ & $27$ & $18$ & $21$ & $(2^6)$ & $((2,2,2),(2,2,2))$ & \textbf{Plateau ($d=6\to 7$)} \\
+$8$ & $28$ & $20$ & $24$ & $(2^4,1^4)$ & $((2,2,1,1),(2,2,1,1))$ & Strict jump \\
+$9$ & $29$ & $22$ & $27$ & $(2^3,1^6)$ & $((2,2,1,1),(2,1^4))$ & Strict jump \\
+$10$ & $31$ & $26$ & $30$ & $(2^2,1^8)$ & $((2,1^4),(2,1^4))$ & Strict jump \\
+$11$ & $33$ & $30$ & $33$ & $(2,1^{10})$ & $((2,1^4),(1^6))$ & Aldous exact ($\lambda_2=6$) \\
+$12$ & $36$ & $36$ & $36$ & $(1^{12})$ & $((1^6),(1^6))$ & Antisymmetric saturation \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\textwidth,
+  height=5.9cm,
+  xlabel={Local qudit dimension $d$},
+  ylabel={Energy on $K_{6,6}$ ($|E|=36$)},
+  xmin=1.7, xmax=12.3,
+  ymin=4, ymax=39,
+  xtick={2,3,4,5,6,7,8,9,10,11,12},
+  grid=major,
+  grid style={dashed,gray!25},
+  legend style={at={(0.97,0.04)}, anchor=south east, font=\scriptsize, fill=white, fill opacity=0.94, draw=gray!50},
+  tick label style={font=\scriptsize},
+  label style={font=\small}
+]
+\addplot[blue!75!black, very thick, mark=*, mark size=2pt] coordinates {
+  (2,21) (3,21) (4,24) (5,24) (6,27) (7,27) (8,28) (9,29) (10,31) (11,33) (12,36)
+};
+\addlegendentry{Exact $\QMC_d(K_{6,6})$}
+\addplot[red!75!black, dashed, thick, mark=square*, mark size=1.6pt] coordinates {
+  (2,6) (3,9) (4,12) (5,15) (6,18) (7,21) (8,24) (9,27) (10,30) (11,33) (12,36)
+};
+\addlegendentry{Free-fermion $\FF_d(K_{6,6})$}
+\addplot[gray!75!black, dotted, very thick] coordinates {(2,18) (12,18)};
+\addlegendentry{Product optimum $|E|/2 = 18$}
+\node[font=\scriptsize, blue!75!black, anchor=south] at (axis cs:2.5,21.5) {P1};
+\node[font=\scriptsize, blue!75!black, anchor=south] at (axis cs:4.5,24.5) {P2};
+\node[font=\scriptsize, blue!75!black, anchor=south] at (axis cs:6.5,27.5) {P3};
+\end{axis}
+\end{tikzpicture}
+\caption{Three divisor-rectangle plateaus on $K_{6,6}$.}
+\label{fig:k66}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\textwidth,
+  height=5.9cm,
+  xlabel={Scale $x$ ($a = 5x$ on $K_{5x,5x}$, $d=5$)},
+  ylabel={Normalized gain $G / a$},
+  xmin=0.7, xmax=5.3,
+  ymin=1.15, ymax=2.48,
+  xtick={1,2,3,4,5},
+  xticklabels={$1$,$2$,$3$,$4$,$5$},
+  grid=major,
+  grid style={dashed,gray!25},
+  legend style={at={(0.03,0.04)}, anchor=south west, font=\scriptsize, fill=white, fill opacity=0.94, draw=gray!50},
+  tick label style={font=\scriptsize},
+  label style={font=\small}
+]
+\addplot[blue!75!black, very thick, mark=*, mark size=2.2pt] coordinates {
+  (1,2.2) (2,2.0) (3,1.8) (4,1.6) (5,1.4)
+};
+\addlegendentry{Horizontal merge $(12-x)/5$}
+\addplot[red!75!black, dashed, very thick] coordinates {(0.7,2.0) (5.3,2.0)};
+\addlegendentry{Vertical-stack ceiling $2$}
+\node[font=\scriptsize, blue!75!black, anchor=south west] at (axis cs:1.05,2.22) {$K_{5,5}$: $11/5 > 2$};
+\node[font=\scriptsize, black, anchor=south west] at (axis cs:2.05,2.04) {$K_{10,10}$ tie ($20/10$)};
+\end{axis}
+\end{tikzpicture}
+\caption{Finite-size $d=5$ horizontal-merging window.}
+\label{fig:d5-window}
+\end{subfigure}
+\caption{(a) Exact Schur--Weyl staircase $\QMC_d(K_{6,6})$ showing the three divisor-rectangle plateaus P1 ($d=2\to 3$), P2 ($d=4\to 5$), and P3 ($d=6\to 7$) compared with $\FF_d(K_{6,6})$ and $\PROD_d = 18$. (b) Normalized Casimir gain $(-x^2+12x)/(5x) = (12-x)/5$ for horizontal merging at $d=5$ vs.\ the vertical-stack ceiling $2$.}
+\label{fig:plateaus}
+\end{figure}
+
+\section{Galois-Conjugate Spectral Shifts and Sparse Graph Shifted Plateaus}
+\label{sec:galois}
+
+While Theorem~\ref{thm:qutrit}(b) proves that every balanced \emph{complete} bipartite graph $K_{a,a}$ exhibits qutrit collapse ($\QMC_3 = \QMC_2$), sparse balanced bipartite graphs and symmetric non-bipartite graphs exhibit a striking opposite phenomenon: exact \emph{integer} jumps $\QMC_3(G) - \QMC_2(G) \in \{1, 2\}$ preserving the exact irrational surd, alongside shifted plateaus at $d = 3 \to 4$.
+
+\begin{theorem}[Galois-Conjugate Spectral Shift Law and Exact Algebraic Spectra]
+\label{thm:galois}
+\leavevmode
+\begin{enumerate}
+\item[(a)] \textbf{Galois-conjugate shift mechanism.} Let $G = (V, E)$ be any unweighted graph and $\lambda \vdash n$ an $S_n$-irrep whose extremal eigenvalues on $\rho_\lambda(H_{\mathrm{swap}}(G))$ are quadratic Galois conjugates $\lambda_{\max} = u + \sqrt{v}$ and $\lambda_{\min} = u - \sqrt{v}$ ($u, v \in \Q$, $v > 0$). Then conjugation duality~\eqref{eq:conj-duality} implies the exact rational shift
+\begin{equation}
+\label{eq:galois-shift}
+\lambda_{\max}\!\left(\rho_{\lambda'}(H_{\mathrm{swap}}(G))\right) - \lambda_{\max}\!\left(\rho_\lambda(H_{\mathrm{swap}}(G))\right) \;=\; |E| - 2u \;\in\; \Q
+\end{equation}
+independent of the irrational surd $\sqrt{v}$.
+\item[(b)] \textbf{Exact zero-float algebraic spectra and shifted $C_6$ plateau.} Exact rational Young seminormal computation across all $S_5$ and $S_6$ irreps certifies the complete spectra in Table~\ref{tab:sparse}, proving:
+\begin{itemize}
+\item $C_5$: $\QMC_2 = \frac{4+\sqrt{5}}{2}$, $\QMC_3 = \frac{6+\sqrt{5}}{2}$ (exact $+1$ Galois shift from $(3,2) \leftrightarrow (2,2,1)$), $\QMC_4 = \frac{15+\sqrt{5}}{4}$ (Aldous), $\QMC_5 = 5$.
+\item $C_6$: $\QMC_2 = \frac{5+\sqrt{13}}{2}$, $\QMC_3 = \QMC_4 = \frac{7+\sqrt{13}}{2}$ (exact $+1$ Galois shift from $(3,3) \leftrightarrow (2,2,2)$ followed by an \emph{exact shifted plateau at $d=3 \to 4$}, strictly beating $\FF_4(C_6) = 5$ by $\frac{\sqrt{13}-3}{2} \approx 0.3028$), $\QMC_5 = \frac{11}{2}$ (Aldous), $\QMC_6 = 6$.
+\item Balanced double star $S_{3,3}$ ($n=6, |E|=5$): $\QMC_2 = 2+\sqrt{2}$, $\QMC_3 = 3+\sqrt{2}$ (exact $+1$ Galois shift), proving that qutrit bipartite collapse breaks on sparse balanced bipartite trees.
+\item Triangular prism $K_3 \square K_2$ ($n=6, |E|=9$): $\QMC_2 = \frac{7+\sqrt{13}}{2}$, $\QMC_3 = \frac{11+\sqrt{13}}{2}$ (exact $+2$ Galois shift), $\QMC_4 = \frac{13+\sqrt{5}}{2}$.
+\end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part (a) follows directly from $\lambda_{\max}(\rho_{\lambda'}) = |E| - \lambda_{\min}(\rho_\lambda) = |E| - (u - \sqrt{v})$, subtracting $u + \sqrt{v}$ gives $|E| - 2u$ (Lean~4: \texttt{galois\_\allowbreak conjugate\_\allowbreak shift\_\allowbreak identity}). For (b), we construct the exact rational matrices $\rho_\lambda(H_{\mathrm{swap}}(G)) \in \Q^{f^\lambda \times f^\lambda}$ in Young's seminormal basis (dimension at most $16 \times 16$ for all $11$ irreps of $S_6$), extract their exact integer/rational characteristic polynomials via SymPy, isolate all real roots symbolically without floating-point arithmetic, verify conjugation duality $\lambda_{\max}(\rho_{\lambda'}) = |E| - \lambda_{\min}(\rho_\lambda)$ on every irrep, and check exact algebraic equality against the closed-form quadratic surds above. On $C_6$, $\rho_{(3,3)}$ ($5 \times 5$) has extremal roots $\frac{5\pm\sqrt{13}}{2}$ ($2u = 5$), yielding $\lambda_{\max}(\rho_{(2,2,2)}) = 6 - \frac{5-\sqrt{13}}{2} = \frac{7+\sqrt{13}}{2}$, which exceeds every irrep with $\ell(\lambda) = 4$ (maximizing at $\frac{7+\sqrt{13}}{2}$ inside $(2,2,2)$ itself), certifying the $d=3\to 4$ plateau.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Exact algebraic $\QMC_d(G)$ certified via zero-float Young seminormal characteristic polynomials across $d = 2, 3, 4$, showcasing Galois-conjugate integer shifts ($+1, +2$) and the shifted $C_6$ plateau. Here $\rho_* \approx 4.5707$ is the largest real root of the irreducible cubic $2x^3 - 19x^2 + 56x - 50 = 0$ on $\rho_{(2,2,1,1)}$.}
+\label{tab:sparse}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcclllc@{}}
+\toprule
+Graph $G$ & $(n,|E|)$ & Type & $\QMC_2(G)$ & $\QMC_3(G)$ & $\QMC_4(G)$ & Shift $\Delta_{2\to 3}$ \\
+\midrule
+$C_5$ & $(5,5)$ & Odd cycle & $\frac{4+\sqrt{5}}{2}$ ($3.1180$) & $\frac{6+\sqrt{5}}{2}$ ($4.1180$) & $\frac{15+\sqrt{5}}{4}$ ($4.3090$) & $+1$ (exact) \\
+$C_6$ & $(6,6)$ & Bal.\ bipartite & $\frac{5+\sqrt{13}}{2}$ ($4.3028$) & $\frac{7+\sqrt{13}}{2}$ ($5.3028$) & $\frac{7+\sqrt{13}}{2}$ ($5.3028$, \textbf{plateau}) & $+1$ (exact) \\
+$S_{3,3}$ & $(6,5)$ & Bal.\ bip.\ tree & $2+\sqrt{2}$ ($3.4142$) & $3+\sqrt{2}$ ($4.4142$) & $\rho_*$ ($\approx 4.5707$) & $+1$ (exact) \\
+$K_3 \square K_2$ & $(6,9)$ & Prism & $\frac{7+\sqrt{13}}{2}$ ($5.3028$) & $\frac{11+\sqrt{13}}{2}$ ($7.3028$) & $\frac{13+\sqrt{5}}{2}$ ($7.6180$) & $+2$ (exact) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.76\textwidth,
+  height=4.8cm,
+  xlabel={Local qudit dimension $d$ on $C_6$ ($|E|=6$)},
+  ylabel={Energy},
+  xmin=1.8, xmax=6.2,
+  ymin=1.5, ymax=6.8,
+  xtick={2,3,4,5,6},
+  grid=major,
+  grid style={dashed,gray!25},
+  legend style={at={(0.98,0.05)}, anchor=south east, font=\scriptsize, fill=white, fill opacity=0.94, draw=gray!50},
+  tick label style={font=\scriptsize},
+  label style={font=\small}
+]
+\addplot[blue!75!black, very thick, mark=*, mark size=2.3pt] coordinates {
+  (2,4.3028) (3,5.3028) (4,5.3028) (5,5.5) (6,6.0)
+};
+\addlegendentry{Exact $\QMC_d(C_6)$}
+\addplot[red!75!black, dashed, very thick, mark=square*, mark size=1.8pt] coordinates {
+  (2,2.0) (3,3.5) (4,5.0) (5,5.5) (6,6.0)
+};
+\addlegendentry{Free-fermion $\FF_d(C_6)$}
+\addplot[gray!75!black, dotted, very thick] coordinates {(2,3.0) (6,3.0)};
+\addlegendentry{Product optimum $|E|/2 = 3$}
+\node[font=\scriptsize, blue!75!black, anchor=south] at (axis cs:3.5,5.42) {Shifted plateau $\frac{7+\sqrt{13}}{2}$};
+\node[font=\scriptsize, black, anchor=south east] at (axis cs:5.05,5.66) {Aldous $\frac{11}{2}$};
+\end{axis}
+\end{tikzpicture}
+\caption{Exact Schur--Weyl staircase $\QMC_d(C_6)$ vs.\ $\FF_d(C_6)$: a $+1$ Galois-conjugate jump at $d=2\to 3$ is followed by an exact shifted plateau at $d=3\to 4$ strictly above $\FF_4(C_6) = 5$, before meeting Aldous's exact value $11/2$ at $d=5$ and saturating $|E|=6$ at $d=6$.}
+\label{fig:c6}
+\end{figure}
+
+\section{Formal Verification, Scope, and Open Problems}
+\label{sec:verification}
+
+\paragraph{Verification scope and AI-assistance disclosure.}
+This manuscript and its verification artifacts were developed with assistance from Google Antigravity. Certification is organized across three explicit layers:
+\begin{enumerate}
+\item \textbf{Layer 1 — Standalone Lean~4.36.0:} The files \texttt{lean/SchurWeylQmc.lean} and \texttt{lean/AuditAxioms.lean} certify $21$ theorems compiling with \texttt{-DwarningAsError=true}, zero \texttt{sorry}, zero external dependencies (no Mathlib), and standard core axioms only (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Crucially, $20$ of the $21$ theorems are universal infinite-family proofs, including the complete all-$(a,b)$ proof of the qutrit complete-bipartite upper bound (\texttt{qmc3\_\allowbreak complete\_\allowbreak bipartite\_\allowbreak upper\_\allowbreak bound\_\allowbreak all\_\allowbreak ab}), exact Pieri attainments, the Qutrit Bipartite Collapse Dichotomy, the discrete Robin--Hood $K_n$ optimality step and exact $K_n$ entanglement excess, the vertical-stack column identity, the balanced multipartite rectangle gain, the exact $d=5$ horizontal-merging window classification, and the Galois-conjugate shift identity.
+\item \textbf{Layer 2 — AST-audited zero-float Python/SymPy suite:} The verifier (GitHub: \texttt{scripts/verify\_\allowbreak schur\_\allowbreak weyl\_\allowbreak qmc.py}, \texttt{tests/test\_\allowbreak schur\_\allowbreak weyl\_\allowbreak qmc.py}; AIRR archive: \texttt{python/verify\_\allowbreak schur\_\allowbreak weyl\_\allowbreak qmc.py}, \texttt{python/tests/test\_\allowbreak schur\_\allowbreak weyl\_\allowbreak qmc.py}) passes $6/6$ \texttt{pytest} tests and self-audits via Python's \texttt{ast} module to contain zero floats or floating-point libraries. It builds exact rational Young seminormal matrices across all irreps of $S_4$, $S_5$, and $S_6$ to certify Theorem~\ref{thm:duality} (conjugation duality, Aldous's $d=n-1$ law, free-fermion lower bound, star exactness on $8$ graphs) and Theorem~\ref{thm:galois} ($C_5$, $C_6$, $S_{3,3}$, $K_3\square K_2$), verifies Theorem~\ref{thm:kn} across all $45$ pairs $(n,d)$ ($2\le d\le n\le 10$), verifies Theorem~\ref{thm:qutrit} via exact Littlewood--Richardson skew tableaux across all $28$ pairs $1 \le b \le a \le 7$, and certifies all $K_{a,a}$ ($a\le 6$), $K_{2,2,2}$, $K_{3,3,3}$, and $K_{2,2,2,2}$ plateaus and the $d=5$ window in Theorem~\ref{thm:plateaus}.
+\item \textbf{Layer 3 — Self-contained analytic proofs:} Theorems~\ref{thm:duality}, \ref{thm:kn}, \ref{thm:qutrit}, \ref{thm:plateaus}(a),(c), and~\ref{thm:galois}(a) are proved analytically for arbitrary $n, d, a, b, r$ in the text, citing Caputo--Liggett--Richthammer~\cite{caputo2010proof} for Aldous's spectral gap theorem and Fulton~\cite{fulton2000eigenvalues} for the Weyl/Horn inequalities and Littlewood--Richardson row-union theorem.
+\end{enumerate}
+
+\paragraph{Open problems.}
+\begin{openproblem}[General Divisor-Rectangle Plateau Conjecture]
+Theorem~\ref{thm:qutrit} proves $\QMC_3(K_{a,a}) = \QMC_2(K_{a,a})$ for all $a \ge 1$, and Theorem~\ref{thm:plateaus}(b) certifies $\QMC_{2k+1}(K_{a,a}) = \QMC_{2k}(K_{a,a})$ whenever $k \mid a$ ($a \le 6$) as well as $\QMC_{r+1}(K_{a^r}) = \QMC_r(K_{a^r})$ on $K_{2,2,2}$, $K_{3,3,3}$, and $K_{2,2,2,2}$. Does $\QMC_{rk+1}(K_{a^r}) = \QMC_{rk}(K_{a^r}) = \frac{r(r-1)a(a+k)}{4}$ hold for \emph{every} $r \ge 2$, every $a \ge 2$, and every divisor $k \mid a$ with $rk < ra$?
+\end{openproblem}
+
+\begin{openproblem}[Asymptotic Vertical-Stack Optimality for Fixed $d$]
+Theorem~\ref{thm:plateaus}(c) shows that horizontal merging breaks the vertical-stack ceiling $2a$ on $K_{a,a}$ at $d=5$ for $a=5$, while failing along $a=5x$ for every $x \ge 3$. For every fixed local dimension $d \ge 2$, does there exist a finite threshold $a_0(d)$ such that for all $a \ge a_0(d)$, every optimal Littlewood--Richardson triple $(\lambda,\mu,\nu)$ for $\QMC_d(K_{a,a})$ is a pure vertical stack $\lambda = \mu \cup \nu$, yielding $\QMC_d(K_{a,a}) = \frac{a^2 + a\lfloor d/2\rfloor}{2} + O_d(1)$?
+\end{openproblem}
+
+\begin{openproblem}[Higher-Order Aldous Gap and Free-Fermion Characterization]
+Theorem~\ref{thm:duality}(c) proves that $\QMC_d(G) = \FF_d(G)$ for all $d \in \{2,\dots,n\}$ on every star graph $K_{1,a}$, while cycles, paths, cliques, and complete bipartite graphs strictly violate $\FF_d$ for $d \le n-2$. Are star graphs (and disjoint unions thereof) the \emph{unique} connected graphs saturating the free-fermion lower bound $\FF_d(G)$ across all $d \in \{2,\dots,n\}$?
+\end{openproblem}
+
+\begin{thebibliography}{10}
+
+\bibitem{lieb1962ordering}
+E.~Lieb and D.~Mattis,
+``Ordering energy levels of interacting spin systems,''
+\emph{Journal of Mathematical Physics} \textbf{3}, 749--751 (1962).
+
+\bibitem{welch1974lower}
+L.~R.~Welch,
+``Lower bounds on the maximum cross correlation of signals,''
+\emph{IEEE Transactions on Information Theory} \textbf{20}, 397--399 (1974).
+
+\bibitem{fulton2000eigenvalues}
+W.~Fulton,
+``Eigenvalues, invariant factors, highest weights, and Schubert calculus,''
+\emph{Bulletin of the American Mathematical Society} \textbf{37}, 209--249 (2000).
+
+\bibitem{caputo2010proof}
+P.~Caputo, T.~M.~Liggett, and T.~Richthammer,
+``Proof of Aldous' spectral gap conjecture,''
+\emph{Journal of the American Mathematical Society} \textbf{23}, 831--851 (2010).
+
+\bibitem{alon2013ordering}
+G.~Alon and G.~Kozma,
+``Ordering the representations of $S_n$ using the interchange process,''
+\emph{Canadian Mathematical Bulletin} \textbf{56}, 13--30 (2013).
+
+\bibitem{gharibian2019almost}
+S.~Gharibian and O.~Parekh,
+``Almost optimal classical approximation algorithms for a quantum generalization of Max-Cut,''
+in \emph{APPROX/RANDOM 2019}, LIPIcs \textbf{145}, 31:1--31:17 (2019).
+
+\bibitem{parekh2021application}
+O.~Parekh and K.~Thompson,
+``Application of the level-2 quantum Lasserre hierarchy in quantum approximation algorithms,''
+in \emph{ICALP 2021}, LIPIcs \textbf{198}, 102:1--102:20 (2021).
+
+\bibitem{carlson2023approximation}
+C.~Carlson, Z.~Jorquera, A.~Kolla, S.~Kordonowy, and S.~Wayland,
+``Approximation algorithms for Quantum Max-$d$-Cut,''
+\texttt{arXiv:2309.10957} (2023).
+
+\bibitem{gribling2025improved}
+S.~Gribling, L.~Sinjorgo, and R.~Sotirov,
+``Improved approximation ratios for the Quantum Max-Cut problem on general, triangle-free and bipartite graphs,''
+\texttt{arXiv:2504.11120} (2025).
+
+\bibitem{jorquera2026monogamy}
+Z.~Jorquera, A.~Kolla, S.~Kordonowy, J.~S.~Sandhu, and S.~Wayland,
+``Monogamy of entanglement bounds and improved approximation algorithms for qudit Hamiltonians,''
+\emph{Quantum} \textbf{10}, 2088 (2026), \texttt{arXiv:2410.15544}.
+
+\bibitem{klep2026qudit}
+I.~Klep, T.~\v{S}trekelj, and J.~Vol\v{c}i\v{c},
+``Quantum Max $d$-Cut via qudit swap operators,''
+\emph{Quantum} \textbf{10}, 2203 (2026), \texttt{arXiv:2503.20942}.
+
+\end{thebibliography}
+
+\end{document}

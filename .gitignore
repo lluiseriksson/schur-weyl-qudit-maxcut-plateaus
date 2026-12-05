@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.olean
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/_qa/

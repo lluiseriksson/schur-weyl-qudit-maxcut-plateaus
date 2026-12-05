@@ -1,0 +1,36 @@
+name: Verify Lean 4 and Zero-Float Python
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: pip install pytest sympy
+
+      - name: Run AST-audited zero-float pytest suite
+        run: |
+          pytest -v
+          python scripts/verify_schur_weyl_qmc.py
+
+      - name: Install Lean 4.36.0 via elan
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Compile and audit standalone Lean 4.36.0 proofs
+        run: |
+          lean -DwarningAsError=true -o lean/SchurWeylQmc.olean lean/SchurWeylQmc.lean
+          LEAN_PATH=lean lean -DwarningAsError=true lean/AuditAxioms.lean

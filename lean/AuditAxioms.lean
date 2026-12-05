@@ -1,0 +1,23 @@
+import SchurWeylQmc
+
+#print axioms SchurWeylQmc.greedy_shift_3_to_1
+#print axioms SchurWeylQmc.greedy_shift_3_to_2
+#print axioms SchurWeylQmc.greedy_shift_2_to_1
+#print axioms SchurWeylQmc.qmc3_case_weyl_boundary
+#print axioms SchurWeylQmc.qmc3_case_m1_eq_l1_n2_zero
+#print axioms SchurWeylQmc.qmc3_case_n1_eq_l1_m2_zero
+#print axioms SchurWeylQmc.qmc3_case_both_eq_l1
+#print axioms SchurWeylQmc.qmc3_case_m_saturated_two_rows
+#print axioms SchurWeylQmc.qmc3_two_row_upper_bound
+#print axioms SchurWeylQmc.qmc3_complete_bipartite_upper_bound_all_ab
+#print axioms SchurWeylQmc.qmc3_pieri_attainment_balanced
+#print axioms SchurWeylQmc.qmc3_pieri_attainment_unbalanced
+#print axioms SchurWeylQmc.qutrit_bipartite_collapse_dichotomy
+#print axioms SchurWeylQmc.kn_robin_hood_strict_decrease
+#print axioms SchurWeylQmc.kn_entanglement_excess_divisible
+#print axioms SchurWeylQmc.multipartite_rectangle_gain
+#print axioms SchurWeylQmc.vertical_stack_column_identity
+#print axioms SchurWeylQmc.d5_horizontal_merge_window
+#print axioms SchurWeylQmc.d5_window_sign_classification
+#print axioms SchurWeylQmc.galois_conjugate_shift_identity
+#print axioms SchurWeylQmc.small_graph_shifts_and_plateaus
